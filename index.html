@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Nieuwe Badkamer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a proud site log — plain, factual, a little bit of swagger.
+   IDEA: a time machine standing in the bathroom doorway, plus the site diary you can zoom down to a single day.
+   PICTURE: the doorway time-lapse / old-over-new wipe, then a zoomable day-by-day timeline built from all 1,752 photos.
+   COLOUR and TYPE: bare concrete ground, ink, waterproofing teal as the one accent; Barlow Condensed like site signage + Inter.
+   LAYOUT: now-photo banner, time machine, zoom timeline + day panel, 12 stage sections, lightbox. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e6e1,#17191a);--panel:light-dark(#f4f3ef,#222527);--ink:light-dark(#1b2124,#e9e8e3);
+--mute:light-dark(#5b6266,#a3a9ab);--line:light-dark(#c9c8c1,#353a3c);--acc:light-dark(#0e8f86,#36c2b6);--acc2:light-dark(#0b6f68,#5fd6cb);--acc3:light-dark(#9fd8d2,#1d5a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(3vw,16px)}
+.wrap{max-width:none;margin:0}
+button{font:inherit;color:inherit}
+.btn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:5px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--ink)}.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mute{color:var(--mute)}
+
+/* header */
+header.band{padding-bottom:20px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:'t g' 'n g';grid-template-rows:auto 1fr;gap:24px clamp(20px,3vw,40px);align-items:start}
+.htxt{grid-area:t}.goal{grid-area:g}.now{grid-area:n}
+@media(max-width:760px){.hgrid{grid-template-areas:'t' 'g' 'n';grid-template-rows:auto}}
+.goal{margin:0;position:relative}.goal button{display:block;border:0;padding:0;background:none;cursor:zoom-in;width:100%;border-radius:6px;overflow:hidden}.goal img{width:100%;aspect-ratio:9/14;max-height:min(78vh,760px);object-fit:cover;object-position:50% 40%;display:block}
+h1{font-size:clamp(40px,6vw,64px);font-weight:700;margin-bottom:10px}
+.lede{font-size:17px;color:var(--mute);margin:0;max-width:52ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px;margin:22px 0 0;padding:0;list-style:none}
+.stats li{font:600 32px/1 "Barlow Condensed",sans-serif}
+.stats span{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.now{margin:0;position:relative}
+.now img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:6px;cursor:zoom-in}
+.tag{position:absolute;left:10px;top:10px;background:var(--ink);color:var(--bg);font:600 15px "Barlow Condensed",sans-serif;padding:3px 9px;border-radius:3px}
+
+/* time machine */
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:18px}
+.sec-h h2{font-size:clamp(32px,4.5vw,46px)}
+.sec-h p{margin:4px 0 0;color:var(--mute);max-width:60ch}
+.tm{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.stage{position:relative;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:#111;touch-action:pan-y;user-select:none}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .45s ease}
+.stage .old{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0);transition:none}
+.handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:0;display:none}
+.handle::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.handle span{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font:700 16px Inter;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:ew-resize}
+.compare .handle{display:block}.compare{cursor:ew-resize}
+.lbl{position:absolute;top:10px;background:rgba(10,12,13,.8);color:#fff;font:600 15px "Barlow Condensed",sans-serif;padding:3px 9px;border-radius:3px;pointer-events:none}
+.lbl.l{left:10px}.lbl.r{right:10px;display:none}.compare .lbl.r{display:block}
+.side .big{font:700 clamp(40px,5vw,60px)/1 "Barlow Condensed",sans-serif}
+.side .stg{font:600 22px "Barlow Condensed",sans-serif;color:var(--acc2);margin-top:4px}
+.modes,.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.range{width:100%;accent-color:var(--acc);height:44px}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0;max-width:52ch}
+
+/* zoom timeline */
+.ztools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.ztools label{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px;flex:1 1 220px}
+.ztools input{flex:1;accent-color:var(--acc);height:44px}
+.zv{position:relative;overflow-x:auto;overflow-y:hidden;background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:grab;scrollbar-width:thin;touch-action:pan-x}
+.zv.drag{cursor:grabbing}
+.zin{position:relative;height:380px}
+.sband{position:absolute;top:0;height:30px;border-right:1px solid var(--panel);background:var(--acc3);color:var(--ink);font:600 13px/30px "Barlow Condensed",sans-serif;padding:0 6px;overflow:hidden;white-space:nowrap;cursor:pointer;border:0}
+.sband[data-k]{}
+.sband:hover{filter:brightness(.95)}
+.gap{position:absolute;top:0;height:30px;background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 8px);color:var(--mute);font:italic 13px/30px Inter,sans-serif;padding:0 6px;overflow:hidden;white-space:nowrap}
+.mtick{position:absolute;top:30px;bottom:0;border-left:1px solid var(--line);pointer-events:none}
+.mtick span{position:absolute;bottom:4px;left:4px;font-size:12px;color:var(--mute);white-space:nowrap}
+.col{position:absolute;bottom:26px;border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.col .bar{width:100%;background:var(--acc);border-radius:2px 2px 0 0;opacity:.85}
+.col:hover .bar,.col.sel .bar{opacity:1;background:var(--acc2)}
+.col.sel{outline:2px solid var(--ink);outline-offset:1px;border-radius:3px}
+.col .n{font:600 12px Inter;color:var(--ink);margin-bottom:2px}
+.col .grid{display:flex;flex-wrap:wrap-reverse;align-content:flex-start;gap:2px;justify-content:center}
+.col .dl{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--mute);white-space:nowrap}
+.th{display:block;border-radius:2px;background-repeat:no-repeat;flex:none}
+.empty{position:absolute;inset:auto 0 60px;text-align:center;color:var(--mute);font-size:14px;pointer-events:none}
+
+/* day panel */
+.day{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.dhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;justify-content:space-between}
+.dhead h3{font-size:30px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,120px);justify-content:start;gap:6px;margin-top:14px}
+.dgrid button{border:0;padding:0;background:none;cursor:zoom-in;border-radius:4px;overflow:hidden;aspect-ratio:1}
+.dgrid .th{width:100%;height:100%}
+
+/* stage sections */
+nav.snav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);margin:0;overflow-x:auto;scrollbar-width:thin}
+nav a{flex:none;text-decoration:none;color:var(--ink);font:600 15px "Barlow Condensed",sans-serif;padding:8px 12px;border-radius:4px;min-height:40px;display:flex;align-items:center}
+nav a:hover{background:var(--panel)}nav a.on{background:var(--acc);color:#fff}
+section.stage-s{border-top:1px solid var(--line)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:baseline}
+.num{font:700 clamp(44px,6vw,72px)/.9 "Barlow Condensed",sans-serif;color:var(--acc);grid-row:span 3}
+.shead h2{font-size:clamp(30px,4vw,42px)}
+.meta{font-size:14px;color:var(--mute);margin:0}.meta b{color:var(--ink);font-weight:600}
+.desc{margin:6px 0 0;max-width:66ch}
+.now-tag{display:inline-block;margin-left:10px;vertical-align:middle;font:600 14px Inter,sans-serif;background:var(--acc);color:#fff;padding:2px 8px;border-radius:3px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;margin-top:18px;padding-bottom:10px}
+.strip figure{flex:0 0 clamp(170px,20vw,220px);margin:0;scroll-snap-align:start}
+.strip button{position:relative;display:block;padding:0;border:0;background:none;cursor:zoom-in;width:100%;border-radius:5px;overflow:hidden}
+.strip img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.strip figcaption{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.4}.strip figcaption b{color:var(--ink);font-weight:600}.more{position:absolute;right:6px;bottom:6px;background:rgba(10,12,13,.78);color:#fff;font:600 13px Inter,sans-serif;padding:2px 7px;border-radius:10px;pointer-events:none}
+.strip .lnk{display:inline;width:auto;text-align:left;overflow:visible;cursor:pointer}.lnk{border:0;background:none;padding:6px 0;color:var(--acc2);font:500 13px Inter,sans-serif;cursor:pointer;text-decoration:underline;min-height:32px}
+.sbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.vision{margin:22px 0 0;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:end}.vision button{border:0;padding:0;background:none;cursor:zoom-in;border-radius:6px;overflow:hidden}.vision img{width:100%;display:block}.vision figcaption{color:var(--mute);max-width:52ch}.vision figcaption b{color:var(--ink);display:block;font:600 22px "Barlow Condensed",sans-serif}@media(max-width:600px){.vision{grid-template-columns:minmax(0,1fr)}}
+.zoomto{margin-left:auto}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer a{color:var(--acc2)}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,12,13,.95);display:none;grid-template-rows:minmax(0,1fr) auto;padding:16px}
+.lb.open{display:grid}
+.lbm{display:grid;place-items:center;min-height:0}
+.lbm img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}
+.lbm .th{border-radius:4px}
+.lb .bar{display:flex;align-items:center;gap:10px;color:#e9e8e3;padding-top:12px;max-width:900px;width:100%;margin:0 auto}
+.lb .cap{flex:1;font-size:15px}.lb .cap b{font:600 18px "Barlow Condensed",sans-serif;display:block}
+.lb .cap a{color:#5fd6cb}
+.lb button{min-width:44px;min-height:44px;background:#2a2e30;color:#fff;border:1px solid #444;border-radius:4px;font:600 18px Inter;cursor:pointer}
+@media(max-width:760px){.hgrid,.tm{grid-template-columns:minmax(0,1fr)}.goal img{aspect-ratio:4/5}.stage{max-width:480px}.zin{height:320px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html{scroll-padding-top:64px}
+
+.page{display:block}
+.mainc{min-width:0}
+.tl{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel);z-index:6}
+.tlh{padding:14px 14px 8px;border-bottom:1px solid var(--line)}
+.tlt{display:flex;align-items:center;justify-content:space-between}.tlt h2{font-size:28px}
+.tl .ztools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}.tl .btn{min-height:38px;min-width:38px;padding:0 10px;font-size:14px}
+.scale{font-size:12px;color:var(--mute);line-height:1.5}.scale b{color:var(--ink);font-weight:600}
+.scale .key{display:flex;align-items:center;gap:6px;margin-top:4px}.scale .key i{display:inline-block;height:8px;background:var(--acc);border-radius:2px}
+.zv{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:thin;background:var(--bg)}
+.zin{position:relative;width:100%}
+.mt{position:absolute;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}
+.mt span{position:absolute;left:6px;top:2px;font:600 12px Inter,sans-serif;color:var(--ink);white-space:nowrap}
+.sb{position:absolute;left:62px;width:10px;border:0;padding:0;background:var(--acc3);border-radius:2px;cursor:pointer}
+.sb.cur{background:var(--acc)}.sb:hover{background:var(--acc2)}
+.gap{position:absolute;left:62px;right:6px;background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 8px);border-radius:3px;color:var(--mute);font:italic 12px Inter,sans-serif;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.row{position:absolute;left:78px;right:6px;border:0;padding:0;background:none;cursor:pointer;display:flex;align-items:center;gap:6px;text-align:left}
+.row .bar{height:100%;max-height:14px;min-height:2px;background:var(--acc);border-radius:0 2px 2px 0;opacity:.85;flex:none}
+.row:hover .bar,.row.sel .bar{opacity:1;background:var(--acc2)}
+.row.sel{outline:2px solid var(--ink);outline-offset:1px;border-radius:3px}
+.row .n{font:500 11px Inter;color:var(--mute);white-space:nowrap}
+.row .dl{position:absolute;left:-70px;width:56px;text-align:right;font-size:11px;color:var(--mute);white-space:nowrap}
+.row .grid{display:flex;gap:2px;overflow:hidden}
+.th{display:block;border-radius:2px;background-repeat:no-repeat;flex:none}
+.day{flex:0 0 auto;max-height:44vh;overflow-y:auto;border-top:1px solid var(--line);padding:12px 14px;background:var(--panel)}
+.dhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between}
+.dhead h3{font-size:22px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,96px);gap:4px;margin-top:10px}
+.dgrid button{border:0;padding:0;background:none;cursor:zoom-in;border-radius:3px;overflow:hidden;width:96px;height:96px}
+.tlopen,.tlclose{display:none}
+@media(max-width:1000px){.page{grid-template-columns:minmax(0,1fr)}
+ .tl{position:fixed;inset:0;height:100dvh;display:none;border:0}.tl.open{display:flex}
+ .tlopen{display:inline-flex;align-items:center;position:fixed;right:14px;bottom:14px;z-index:7;background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+ .tlclose{display:inline-flex;align-items:center;justify-content:center}}
+
+.strip{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px 14px;overflow:visible!important;margin-top:18px;padding:0}
+.strip figure{margin:0;min-width:0}
+.strip figure.sel button{outline:3px solid var(--acc);outline-offset:2px}
+.strip figure.sel{position:relative}
+.strip figure.sel::after{content:"";position:absolute;left:50%;bottom:-19px;margin-left:-10px;border:10px solid transparent;border-bottom-color:var(--panel,#f4f1ea)}
+.dpan{grid-column:1/-1;overflow:hidden;height:0;transition:height .35s cubic-bezier(.2,.7,.2,1);margin:-6px 0 0}
+.dpan .din{background:var(--panel,#f4f1ea);border-radius:8px;padding:16px 18px 18px}
+.dpan .dh{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px}.dpan .dh>*{width:auto!important;max-width:none!important;margin:0!important}
+.dpan h3{margin:0;font-size:18px}.dpan .dm{color:var(--mute);font-size:13px}
+.dpan .dg{display:grid;grid-template-columns:repeat(auto-fill,128px);gap:6px;margin-top:12px}
+.dpan .dg button{border:0;padding:0;background:none;cursor:zoom-in;border-radius:4px;overflow:hidden;width:128px;height:128px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.dpan.in .dg button{opacity:1;transform:none}
+.dpan .dg img{width:128px;height:128px;object-fit:cover;display:block}
+.dpan .x{margin-left:auto;border:0;background:none;font:500 14px Inter,sans-serif;color:var(--acc2);cursor:pointer;padding:4px 0}
+.sbtns{display:none!important}
+
+.rail{position:fixed;right:0;top:64px;bottom:12px;width:44px;z-index:8;touch-action:none;cursor:pointer;user-select:none}
+.rail .seg{position:absolute;right:10px;width:4px;border-radius:2px;background:var(--line);transition:width .15s,background .15s}
+.rail .seg.on{background:var(--acc);width:6px}
+.rail:hover .seg{width:6px}
+.rail .yr{position:absolute;right:20px;font:600 11px Inter,sans-serif;color:var(--mute);transform:translateY(-50%);white-space:nowrap}
+.rail .knob{position:absolute;right:6px;width:12px;height:3px;border-radius:2px;background:var(--acc);box-shadow:0 0 0 1px var(--bg);transform:translateY(-50%);pointer-events:none}
+.rail .bub{position:absolute;right:30px;transform:translateY(-50%);background:#1c1c1c;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);font:500 13px Inter,sans-serif;padding:6px 10px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.rail .bub small{display:block;color:#cfcfcf;font-size:11.5px}
+.rail.act .bub,.rail:hover .bub{opacity:1}.rail .yr{transition:opacity .15s}.rail.act .yr,.rail:hover .yr{opacity:.2}.rail .bub{z-index:2}
+.page{padding-right:44px}
+@media(max-width:700px){.rail{width:30px}.rail .yr{display:none}.page{padding-right:30px}.rail .seg{right:8px}}
+.bn .now{grid-area:auto}.before .tag{white-space:nowrap}.bn{grid-area:n;display:grid;grid-template-columns:minmax(0,.316fr) minmax(0,1fr);gap:12px;align-items:start}
+.before{margin:0;position:relative}.before button{border:0;padding:0;background:none;cursor:zoom-in;display:block;width:100%;border-radius:6px;overflow:hidden}
+.before img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}
+
+.m3d{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:18px;margin-top:18px;align-items:start}
+.m3d-view{position:relative;height:min(72vh,640px);min-height:380px;border-radius:8px;overflow:hidden;background:linear-gradient(rgba(143,214,255,.07) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(143,214,255,.07) 1px,transparent 1px) 0 0/28px 28px,radial-gradient(120% 90% at 50% 25%,#16324a,#0b1824);touch-action:none;color-scheme:dark}
+.m3d-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.m3d-view canvas:active{cursor:grabbing}
+.m3d-load[hidden]{display:none}.m3d-load{position:absolute;inset:0;display:grid;place-items:center;color:#9fc3dc;font-size:14px}
+.m3d-cap{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);font-size:14.5px;pointer-events:none;color:#e8f4fb;background:rgba(8,20,30,.72);backdrop-filter:blur(4px);padding:6px 10px;border-radius:6px}
+.m3d-cap b{font-weight:700}.m3d-cap a,.m3d-cap span{pointer-events:auto;margin-left:8px;font-size:13px;color:#8fd6ff}.m3d-cap span{color:#9fb6c6}
+.m3d-ctl{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap}
+.m3d-ctl .btn{background:rgba(8,20,30,.72);color:#e8f4fb;border-color:rgba(143,214,255,.35);backdrop-filter:blur(4px)}
+.m3d-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:min(72vh,640px);overflow:auto}
+.m3d-steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;cursor:pointer;color:var(--ink);font:inherit}
+.m3d-steps button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.m3d-steps .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1.5px solid var(--line);color:var(--mute)}
+.m3d-steps b{display:block;font-size:15px}.m3d-steps small{display:none;color:var(--mute);font-size:13px;line-height:1.4;margin-top:2px}
+.m3d-steps button.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}.m3d-steps button.on small{display:block}
+.m3d-steps button.on .n,.m3d-steps button.done .n{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:900px){.m3d{grid-template-columns:minmax(0,1fr)}.m3d-view{height:62vh}.m3d-steps{max-height:none;flex-direction:row;overflow-x:auto}.m3d-steps li{flex:none;width:200px}}
+
+.go3d{border:0;background:none;padding:0;font:600 13px Inter,sans-serif;color:var(--acc2);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.m3d-pins{position:absolute;inset:0;pointer-events:none}
+.m3d-pins svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.m3d-pin{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px solid #ffb347;padding:0;overflow:hidden;background:#0b1824;cursor:zoom-in;pointer-events:auto;box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .2s,opacity .3s;opacity:0}
+.m3d-pin.on{opacity:1}.m3d-pin:hover{transform:scale(1.35);z-index:2}
+.m3d-pin img{width:100%;height:100%;object-fit:cover;display:block}
+.m3d-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#ffb347;box-shadow:0 0 0 4px rgba(255,179,71,.3);opacity:0;transition:opacity .3s}.m3d-dot.on{opacity:1}
+.m3d-cmp{position:absolute;inset:0;pointer-events:none;display:none}
+.m3d-cmp.on{display:block}
+.m3d-cmp .ph{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);aspect-ratio:3/4;overflow:hidden}
+.m3d-cmp .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(0 0 0 var(--w,50%))}
+.m3d-cmp .ph i{position:absolute;top:0;bottom:0;left:var(--w,50%);width:2px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.6)}
+.m3d-cmp input{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;width:min(320px,70%);pointer-events:auto;accent-color:#ffb347}
+.m3d-cmp .tag2{position:absolute;top:12px;right:12px;background:rgba(8,20,30,.72);color:#e8f4fb;font-size:13px;padding:5px 9px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="page"><div class="mainc">
+<header class="band"><div class="wrap hgrid">
+  <div class="htxt">
+    <h1>Project Nieuwe Badkamer</h1>
+    <p class="lede">From the first wall coming down in March 2025 to tiles going up this week. Every one of the 1,752 photos, day by day.</p>
+    <ul class="stats" id="stats"></ul>
+  </div>
+  <div class="bn"><figure class="before"><button id="befBtn" aria-label="Open the before photo"><img src="img/before.jpg" alt="The room in January 2023, before the project: shelves of yarn, a desk under the window, purple and yellow walls"></button><span class="tag">Before · Jan 2023</span></figure><figure class="now"><img src="img/now.jpg" alt="The bathroom on 27 November 2026: whirlpool bath in, LED strip lit, wall tiles going up" id="nowImg"><span class="tag">Now · 27 Nov 2026</span></figure></div>
+  <figure class="goal"><button id="visBtn" aria-label="Open the concept of the finished room"><img src="img/vision2.jpg" alt="Concept of the finished bathroom: floating sub-ceiling with a glowing edge, lit suar shelves and sill, grey stone-look tiles, whirlpool bath under the window"></button><span class="tag">The goal · AI concept</span></figure>
+</div></header>
+
+
+<section class="band m3dband" aria-labelledby="m3dh"><div class="wrap">
+ <div class="sec-h"><div><h2 id="m3dh">The plan in 3D</h2><p>The Fusion 360 model the whole job was planned in, down to the millimetre and to the floor joists. Step through it in the order it was built, and drag to look around.</p></div></div>
+ <div class="m3d" id="m3d">
+  <div class="m3d-view"><canvas aria-label="3D model of the bathroom; drag to rotate, scroll or pinch to zoom"></canvas><div class="m3d-load">Loading the model…</div><div class="m3d-cap" aria-live="polite"></div><div class="m3d-pins"><svg aria-hidden="true"></svg></div><div class="m3d-cmp"><div class="ph"><img alt="The bathroom on 27 November 2026, from the doorway"><i></i></div><input type="range" min="0" max="100" value="50" aria-label="Slide between the model and the photo"><span class="tag2">Model ⇆ photo, 27 Nov 2026</span></div>
+   <div class="m3d-ctl"><button class="btn m3d-play">▶ Build it</button><button class="btn m3d-door">View from the doorway</button><button class="btn m3d-look">Show real materials</button><button class="btn m3d-cmpb">Compare with the photo</button></div></div>
+  <ol class="m3d-steps"></ol>
+ </div>
+</div></section>
+<nav class="snav"><div class="scroll" id="nav"></div></nav>
+<main id="stages"></main>
+<section class="band stage-s" id="upnext"><div class="wrap"><div class="shead"><div class="num" style="color:var(--mute)">13</div>
+ <h2>Ceiling <span class="now-tag" style="background:var(--mute)">up next</span></h2>
+ <p class="meta">After the tiling</p>
+ <p class="desc">The joists are still open for now. The plan: a new ceiling, then a gap of about 20 cm, then a 5 cm lowered sub-ceiling with a COB LED strip running around its edge, as in the concept at the top of the page.</p></div>
+</div></section>
+<section class="band"  aria-labelledby="tmh"><div class="wrap">
+  <div class="sec-h"><div><h2 id="tmh">Time machine</h2><p>26 photos taken from the same spot in the doorway, looking at the window, starting with the room in January 2023. Press play, or drag the slider to scrub through the months.</p></div></div>
+  <div class="tm">
+    <div class="stage" id="stage">
+      <img id="imA" alt=""><img id="imB" alt="" style="opacity:0">
+      <img id="imOld" class="old" alt="" hidden>
+      <span class="lbl l" id="lblL"></span><span class="lbl r" id="lblR">Now</span>
+      <div class="handle" id="handle"><span aria-hidden="true">⇆</span></div>
+    </div>
+    <div class="side">
+      <div class="big" id="tmDate"></div>
+      <div class="stg" id="tmStage"></div>
+      <div class="ctrl">
+        <button class="btn" id="play" aria-label="Play">▶ Play</button>
+        <button class="btn" id="prev" aria-label="Previous frame">←</button>
+        <button class="btn" id="next" aria-label="Next frame">→</button>
+        <button class="btn" id="speed">Speed: normal</button>
+      </div>
+      <input class="range" type="range" id="tmR" min="0" value="0" aria-label="Pick a moment">
+      <div class="ticks" id="tmTicks"></div>
+      <p class="hint" id="tmHint">Drag the slider to scrub through time, or press play. The arrow keys step one frame.</p>
+    </div>
+  </div>
+</div></section>
+<footer class="band"><div class="wrap">
+  Captured from the shared album. The Aug–Oct 2026 gap was a summer side quest: a new garden shed, in its own album.
+  <a href="https://photos.google.com/share/AF1QipPPPXKlkJ3HgxrGvx40ntDNi5aKYasr_UHUUDGvBM88Qe7wuGidwA8HYJGUBMmrYg?key=N1ZoYU5pbHdlV2ZKQTlXWnJjc29HNFpBeDlVeVhR">Open the full album</a> for full-size originals.
+</div></footer>
+</div>
+
+</div>
+
+<div class="rail" id="rail" aria-hidden="true"></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lbm" id="lbm"></div>
+  <div class="bar">
+    <button id="lbPrev" aria-label="Previous photo">←</button>
+    <div class="cap" id="lbCap"></div>
+    <button id="lbNext" aria-label="Next photo">→</button>
+    <button id="lbClose" aria-label="Close">✕</button>
+  </div>
+</div>
+
+<script>
+try{history.scrollRestoration="manual";}catch(e){}
+try{if(location.hash)history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+scrollTo(0,0);addEventListener("load",()=>scrollTo(0,0));
+{
+const ALBUM="https://photos.google.com/share/AF1QipPPPXKlkJ3HgxrGvx40ntDNi5aKYasr_UHUUDGvBM88Qe7wuGidwA8HYJGUBMmrYg?key=N1ZoYU5pbHdlV2ZKQTlXWnJjc29HNFpBeDlVeVhR";
+const DAYS="250303:10 250304:2 250305:6 250306:8 250307:12 250308:8 250309:10 250310:19 250315:24 250519:3 250525:15 250607:8 250608:1 250609:9 250624:18 250626:17 250627:5 250628:6 250629:11 250630:11 250702:14 250703:7 250704:7 250929:4 251001:5 251002:7 251003:1 251004:4 251005:3 251006:9 251008:7 251010:8 251011:13 251012:2 251013:7 251106:1 251109:3 251224:4 251227:8 251228:4 251229:23 251230:8 251231:19 260102:2 260103:4 260104:4 260107:2 260111:7 260112:20 260113:4 260114:8 260116:3 260117:4 260118:6 260119:9 260120:5 260121:5 260122:8 260124:4 260126:8 260127:3 260128:1 260129:5 260130:13 260131:5 260201:2 260202:9 260207:1 260211:24 260213:6 260214:3 260215:5 260216:8 260217:1 260218:6 260219:3 260221:12 260222:5 260224:10 260225:12 260226:2 260227:2 260228:4 260301:10 260307:11 260309:4 260311:2 260312:4 260314:13 260315:7 260316:12 260321:9 260323:5 260328:10 260329:10 260330:14 260331:2 260404:11 260405:8 260406:8 260409:3 260411:7 260412:12 260413:22 260414:13 260419:8 260420:4 260421:17 260422:5 260423:4 260424:9 260425:14 260427:6 260428:8 260430:23 260504:1 260505:2 260509:15 260510:4 260511:8 260514:17 260515:6 260516:6 260517:18 260518:13 260520:8 260523:2 260525:3 260529:4 260530:1 260531:1 260601:14 260604:7 260605:1 260606:12 260607:9 260608:27 260613:11 260614:14 260615:8 260620:6 260621:21 260622:28 260623:22 260624:18 260625:14 260626:11 260627:22 260628:3 260629:15 260630:7 260701:2 260702:1 260703:6 260704:2 260705:8 260706:27 260707:5 260708:1 260710:3 260711:2 260712:12 260713:6 260714:6 260715:7 260716:15 260717:28 260718:4 260719:2 260720:14 260723:1 260724:1 260725:18 260726:10 260727:32 260801:18 261012:6 261017:7 261018:9 261019:20 261024:6 261026:20 261031:10 261101:14 261102:11 261104:4 261106:7 261107:7 261108:7 261109:16 261114:4 261115:15 261116:9 261121:13 261122:9 261123:6 261125:11 261127:15 261129:5";
+const TL=[-1,0,9,10,87,165,169,178,210,230,432,446,448,465,719,1194,1288,1385,1404,1408,1422,1471,1473,1538,1741,1742];
+const D=["2025-03-03","2025-03-05","2025-03-07","2025-03-15","2025-05-19","2025-06-09","2025-06-26","2025-06-29","2025-07-02","2025-10-01","2025-10-06","2025-10-11","2025-11-06","2025-11-09","2025-12-24","2025-12-29","2025-12-31","2026-01-02","2026-01-03","2026-01-12","2026-01-14","2026-01-26","2026-02-11","2026-02-16","2026-02-21","2026-02-25","2026-02-27","2026-03-15","2026-03-23","2026-03-29","2026-03-30","2026-04-13","2026-04-21","2026-04-24","2026-04-30","2026-05-17","2026-06-01","2026-06-04","2026-06-08","2026-06-21","2026-06-22","2026-06-30","2026-07-02","2026-07-06","2026-07-17","2026-07-20","2026-07-25","2026-07-27","2026-08-01","2026-10-12","2026-10-26","2026-11-02","2026-11-09","2026-11-21","2026-11-27","2026-11-29"];
+const C={0:"The room as it was",1:"Plaster coming off the window wall",2:"Down to bare brick",3:"Ceiling opened to the joists",4:"Cracks in the brickwork",5:"Old window and radiator panelling",6:"Foam-glued junk stripped from above the window",7:"Window wall stripped, view to the street",8:"Back to brick around the window",9:"First render coats on the wall",10:"Render going on, conduit in the floor",11:"Sanne on the ladder, helping with the render",12:"Micro cracks in the render on the front wall, carved out to be redone",13:"Window surround rendered",14:"Qboard insulation against the front wall",15:"Setting heights with the laser",16:"New sewer route marked on the floorboards",17:"The plan in 3D: bath, toilet, shower",18:"Sink inspiration",19:"Floor opened, drain going in",20:"Coils of supply pipe",21:"Supply pipes run up the wall",22:"Linear drain and waste pipe",23:"Drain lines between the joists",24:"Zwaluwstaartplaten over the joists",25:"Heating loops clipped in",26:"Laser check over the loops",27:"Thermal camera test: it works",28:"Floor filled and levelled",29:"Edges foamed before the pour",30:"Self-levelling compound poured",31:"Press-fitted tee",32:"Concealed shower mixer box",33:"Water meter",35:"Whirlpool controller wiring diagram",36:"Workbench mid-wiring",37:"Junction box",38:"Whirlpool bath in",39:"Box for the USB-C adapter under the bath",40:"Bath connections under the window",41:"The oak prototype shelves",42:"The Marketplace suar table, before it was taken apart",43:"Suar sill under the window",44:"LED strip lighting on the shelves",45:"Liquid waterproofing, first coat",46:"Membrane around the drain",47:"Second waterproofing coat, green over blue",48:"Tile shopping",49:"Openings cut for fittings",50:"Laser-lining a socket box",51:"Adhesive combed onto the wall",52:"Bath panel tiles with levelling clips",53:"Tiles around the flush plate",54:"Bath and toilet in place",55:"Wall tiles going up"};
+const S=[{"n": "Demolition", "d": "It started out as my wife's crafting and hobby room; all the yarn has been temporarily stored elsewhere. The room with its purple-and-yellow walls is stripped down to bare brick, and the ceiling comes down to the joists. Under the wallpaper: old cracks the previous owner had patched over with hard plaster.", "ds": ["2025-03-03", "2025-03-04", "2025-03-05", "2025-03-06", "2025-03-07", "2025-03-08", "2025-03-09", "2025-03-10", "2025-03-15"]}, {"n": "Crack stitching", "d": "Over the decades the house settled: the front stayed put while the back shifted about a centimetre, cracking the walls. Slots are cut into the brick and steel bars set in anchor resin to stitch them.", "ds": ["2025-05-19", "2025-05-25", "2025-06-07"]}, {"n": "Window wall stripped", "d": "The window stays in, but everything above and around it comes off: dozens of kilos held up by nothing but expanding foam, glue and black goo. The old pipework under the window is cut back too.", "ds": ["2025-06-08", "2025-06-09", "2025-06-24", "2025-06-26", "2025-06-27", "2025-06-28", "2025-06-29", "2025-06-30", "2025-07-02", "2025-07-03", "2025-07-04"]}, {"n": "Render", "d": "All the walls are rendered flat by hand, with help from Sanne.", "ds": ["2025-09-29", "2025-10-01", "2025-10-02", "2025-10-03", "2025-10-04", "2025-10-05", "2025-10-06", "2025-10-08", "2025-10-10", "2025-10-11", "2025-10-12", "2025-10-13", "2025-11-06", "2025-11-09"]}, {"n": "Qboard insulation", "d": "The 1924 house has no wall cavity, so Qboard insulation is glued and screwed against the front wall around the window.", "ds": ["2025-12-24", "2026-01-18", "2026-01-19", "2026-01-20"]}, {"n": "New sewer line", "d": "A fresh sewer line runs under the hallway floor from the front of the house back to the old drain, joined on 30 December.", "ds": ["2025-12-27", "2025-12-28", "2025-12-29", "2025-12-30", "2025-12-31"]}, {"n": "Design", "d": "The layout is modelled in 3D, plus some inspiration for the sink.", "ds": ["2026-01-02", "2026-01-03", "2026-01-07", "2026-01-31"]}, {"n": "Drains and waste pipes", "d": "The bathroom floor opens up between the joists for the new drain and waste pipes.", "ds": ["2026-01-04", "2026-01-11", "2026-01-12", "2026-02-07", "2026-02-11", "2026-02-13", "2026-02-14", "2026-02-15", "2026-02-16", "2026-02-17"]}, {"n": "Water supply pipes", "d": "New supply pipes come in on coils, run through the joists all the way from the back of the attic on a fresh hot and cold line, and go up the walls to where the taps and shower will be. On 4 May the new lines are tied into the existing circuit: not pretty, but not worth redoing everything for.", "ds": ["2026-01-13", "2026-01-14", "2026-01-16", "2026-01-17", "2026-01-21", "2026-01-22", "2026-01-24", "2026-01-26", "2026-01-27", "2026-01-28", "2026-05-04"]}, {"n": "Electrics", "d": "Junction boxes and chased-in cable runs, the wiring at the bath, and a box under the bath that houses a USB-C adapter.", "ds": ["2026-01-29", "2026-01-30", "2026-02-01", "2026-02-02", "2026-05-18", "2026-06-04", "2026-06-21"]}, {"n": "Underfloor heating", "d": "Zwaluwstaartplaten (dovetail steel sheets) go over the joists and the heating loops are clipped in, connected to the old radiator pipes through a thermostatic valve. A thermal camera confirms they heat up.", "ds": ["2026-02-18", "2026-02-19", "2026-02-21", "2026-02-22", "2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-02-28", "2026-03-01", "2026-03-07", "2026-03-09", "2026-03-11", "2026-03-12", "2026-03-14", "2026-03-15", "2026-03-16"]}, {"n": "Screed", "d": "The floor is filled and levelled, the edges are foamed and self-levelling compound is poured.", "ds": ["2026-03-21", "2026-03-23", "2026-03-28", "2026-03-29", "2026-03-30", "2026-03-31", "2026-04-04", "2026-04-05", "2026-04-06"]}, {"n": "Shower mixer and in-wall pipes", "d": "Concealed mixer boxes are set into the wall and levelled, press-fitted supply lines are chased in around them, the shower set gets a test run and the floor drain line is set out.", "ds": ["2026-04-09", "2026-04-11", "2026-04-12", "2026-04-13", "2026-04-14", "2026-04-19", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-25", "2026-04-27", "2026-04-28", "2026-05-05", "2026-05-10", "2026-05-11", "2026-05-14", "2026-05-15", "2026-05-16"]}, {"n": "Whirlpool bath", "d": "The whirlpool bath arrives, gets its legs and connections, and is tested with a rubber duck and Sanne on board.", "ds": ["2026-04-30", "2026-05-17", "2026-05-20", "2026-06-07", "2026-06-08", "2026-06-13", "2026-06-14"]}, {"n": "Bath plumbing", "d": "The overflow breather loops the German whirlpool requires are chased into the wall, and the water comes in through a valve block that sits behind the two access hatches in the bath front.", "ds": ["2026-05-23", "2026-05-25", "2026-05-29", "2026-05-30", "2026-05-31", "2026-06-01", "2026-06-05", "2026-06-06"]}, {"n": "Bath surround", "d": "The bath goes back into its spot on oak beams, treated and painted black beforehand, and is filled with water to settle. The frame and sill support around it are built, with cable runs drilled through. Later the waterproof coating goes over all of it, then tiles, grout and sealant in the same colour on every corner and joint.", "ds": ["2026-06-15", "2026-06-20", "2026-06-22"]}, {"n": "Toilet frame", "d": "The toilet frame goes in, the pipes around it are tidied up, and the toilet is hung.", "ds": ["2026-06-23", "2026-06-24", "2026-06-25"]}, {"n": "Boxing in and the niche", "d": "Boards box in the pipes and frame the niche for the shelves.", "ds": ["2026-06-26", "2026-06-27", "2026-06-28"]}, {"n": "Shelves", "d": "The first shelves (29–30 June) were 1.5 cm dark oak planks, but they looked too plain. A suar wood table from Marketplace was stripped apart and turned into the shelves and the sill that runs around the bath. The sill is finished with an epoxy-based lacquer and has no screws: it was set on wedges with high-tack, left to cure, and only weeks later was the gap underneath filled with PU foam.", "ds": ["2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-04", "2026-07-05", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-10", "2026-07-11", "2026-07-12", "2026-07-13", "2026-07-14", "2026-07-15"]}, {"n": "Lighting", "d": "LED strips light the shelves and the sill. The COB strips are run above the open ceiling for now, until the lowered ceiling goes in; the ring is just the old lamp.", "ds": ["2026-07-16", "2026-07-17", "2026-07-18", "2026-07-19"]}, {"n": "Waterproofing", "d": "Two coats of liquid waterproofing over the walls and floor: blue first, then the second coat in a different colour, so no pinholes get missed.", "ds": ["2026-07-20", "2026-07-23", "2026-07-24", "2026-07-25", "2026-07-26", "2026-07-27", "2026-10-12"]}, {"n": "Picking the tiles", "d": "Tile shopping.", "ds": ["2026-08-01"]}, {"n": "Tiling", "d": "Openings are cut for the fittings and lined up with the laser, then the tiles go on with levelling clips: bath panel, walls, around the toilet and the window.", "ds": ["2026-10-17", "2026-10-18", "2026-10-19", "2026-10-24", "2026-10-26", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-04", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-25", "2026-11-27", "2026-11-29"], "now": true}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const iso=(y,m,d)=>`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+const fmt=(s,yr=true)=>{const [y,m,d]=s.split("-").map(Number);return `${d} ${MS[m-1]}${yr?" "+y:""}`};
+const T0=Date.UTC(2025,2,1),DAY=864e5;
+const di=s=>{const [y,m,d]=s.split("-").map(Number);return Math.round((Date.UTC(y,m-1,d)-T0)/DAY)};
+const NDAYS=di("2026-12-01");
+// photo index -> date, from per-day counts (album order is chronological)
+const PD=[],DL=[];let k=0;PD[-1]="2023-01-27";
+for(const e of DAYS.split(" ")){const [d,n]=e.split(":");const s=iso(2000+ +d.slice(0,2),+d.slice(2,4),+d.slice(4,6));DL.push({d:s,i:k,n:+n,x:di(s)});for(let j=0;j<+n;j++)PD.push(s);k+=+n;}
+const SECOF={};S.forEach((x,k)=>{x.from=x.ds[0];x.to=x.ds[x.ds.length-1];x.days=x.ds.length;x.ph=0;x.ds.forEach(d=>{SECOF[d]=k;});});DL.forEach(d=>{const k=SECOF[d.d];if(k!==undefined)S[k].ph+=d.n;});
+const TOTAL=PD.length,MAXN=Math.max(...DL.map(x=>x.n));
+const stageOfDate=s=>SECOF[s]??-1;
+const stageName=s=>{const k=stageOfDate(s);return k<0?"":S[k].n};
+const TLSET=new Set(TL);
+// sprite thumbnail: 44 sheets of 10x4 tiles
+const th=(i,sz)=>{const g=Math.floor(i/40),r=Math.floor((i%40)/10),c=i%10;return `<span class="th" style="width:${sz}px;height:${sz}px;background-image:url(sprites/s${String(g).padStart(2,"0")}.jpg);background-size:${sz*10}px ${sz*4}px;background-position:-${c*sz}px -${r*sz}px"></span>`};
+
+document.getElementById("stats").innerHTML=[[TOTAL.toLocaleString("en"),"photos"],[DL.length,"days with work logged"],[S.length,"parts of the job"],["20","months, demo to tiling"]].map(([a,b])=>`<li>${a}<span>${b}</span></li>`).join("");
+
+/* ---------- lightbox ---------- */
+const lb=document.getElementById("lb"),lbm=document.getElementById("lbm"),lbCap=document.getElementById("lbCap");let LI=[],cur=0,last=null;
+const show=()=>{const it=LI[cur];
+ if(it.src){lbm.innerHTML=`<img src="${esc(it.src)}" alt="${esc(it.cap||"")}">`;}
+ else{const sz=Math.min(432,Math.floor(Math.min(innerWidth,innerHeight-120)*.8));lbm.innerHTML=th(it.idx,sz);}
+ lbCap.innerHTML=`<b>${esc(it.cap||fmt(it.date))}</b>${esc(fmt(it.date))} · ${esc(stageName(it.date)||"Before the project")} · ${cur+1} of ${LI.length}${it.src?"":` · thumbnail, <a href="${ALBUM}" target="_blank" rel="noopener">full size in the album</a>`}`;};
+const openLB=(items,i)=>{LI=items;cur=i;last=document.activeElement;show();lb.classList.add("open");document.getElementById("lbClose").focus();};
+const closeLB=()=>{lb.classList.remove("open");if(last)last.focus();};
+const step=d=>{cur=(cur+d+LI.length)%LI.length;show();};
+document.getElementById("lbPrev").onclick=()=>step(-1);document.getElementById("lbNext").onclick=()=>step(1);document.getElementById("lbClose").onclick=closeLB;
+lb.addEventListener("click",e=>{if(e.target===lb||e.target===lbm)closeLB();});
+let sx=null;lb.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+lb.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)step(dx<0?1:-1);sx=null;});
+document.getElementById("visBtn").onclick=()=>openLB([{src:"img/vision2.jpg",date:"2026-11-30",cap:"AI concept of the finished room"}],0);
+document.getElementById("befBtn").onclick=()=>openLB([{src:"img/before.jpg",date:"2023-01-27",cap:"Before: the crafting and hobby room"}],0);
+document.getElementById("nowImg").onclick=()=>openLB([{src:"img/now.jpg",date:"2026-11-27",cap:"Where it stands"}],0);
+const photoItem=i=>({idx:i,date:PD[i],src:TLSET.has(i)?`tl/f${String(i).padStart(4,"0")}.jpg`:null,cap:null});
+
+/* ---------- time machine ---------- */
+const N=TL.length,NOW=N-1;
+const imA=document.getElementById("imA"),imB=document.getElementById("imB"),imOld=document.getElementById("imOld"),stg=document.getElementById("stage");
+const R=document.getElementById("tmR");R.max=N-1;
+const src=j=>`tl/f${String(TL[j]).padStart(4,"0")}.jpg`;
+TL.forEach((_,j)=>{const p=new Image();p.src=src(j);});
+let fi=0,front=imA,mode="lapse",timer=null,spd=1;const SPD=[[900,"slow"],[550,"normal"],[260,"fast"]];
+const label=j=>{const d=PD[TL[j]];document.getElementById("tmDate").textContent=fmt(d);document.getElementById("tmStage").textContent=stageName(d)||"Before the project";document.getElementById("lblL").textContent=mode==="comp"?fmt(d):`${j+1} / ${N}`;};
+const setFrame=j=>{fi=(j+N)%N;R.value=fi;label(fi);
+ if(mode==="lapse"){const back=front===imA?imB:imA;back.src=src(fi);back.alt=`Doorway view on ${fmt(PD[TL[fi]])}`;back.style.opacity=1;front.style.opacity=0;front=back;}
+ else{imOld.src=src(fi);imOld.alt=`Doorway view on ${fmt(PD[TL[fi]])}`;}};
+imA.src=src(0);imA.style.opacity=1;
+const stop=()=>{clearInterval(timer);timer=null;document.getElementById("play").textContent="▶ Play";};
+const play=()=>{if(timer)return stop();if(mode!=="lapse")setMode("lapse");if(fi===N-1)setFrame(0);document.getElementById("play").textContent="❚❚ Pause";timer=setInterval(()=>{if(fi>=N-1){stop();return;}setFrame(fi+1);},SPD[spd][0]);};
+document.getElementById("play").onclick=play;
+document.getElementById("speed").onclick=e=>{spd=(spd+1)%3;e.currentTarget.textContent="Speed: "+SPD[spd][1];if(timer){stop();play();}};
+document.getElementById("prev").onclick=()=>{stop();setFrame(fi-1)};document.getElementById("next").onclick=()=>{stop();setFrame(fi+1)};
+R.addEventListener("input",()=>{stop();setFrame(+R.value)});
+const setMode=m=>{mode=m;stop();document.getElementById("mLapse").setAttribute("aria-pressed",m==="lapse");document.getElementById("mComp").setAttribute("aria-pressed",m==="comp");document.getElementById("mVis").setAttribute("aria-pressed",m==="vis");
+ stg.classList.toggle("compare",m!=="lapse");imOld.hidden=m==="lapse";
+ const vis=m==="vis";["play","prev","next","speed","tmR","tmTicks"].forEach(id=>{document.getElementById(id).style.visibility=vis?"hidden":""});
+ document.getElementById("lblR").textContent=vis?"Vision":"Now";
+ imA.style.objectPosition=vis?"50% 86%":"";imA.style.transform=vis?"translateX(-5%) scale(1.1)":"";
+ if(vis){imA.src="img/vision2.jpg";imA.style.opacity=1;imB.style.opacity=0;front=imA;imOld.src=src(NOW);document.getElementById("lblL").textContent="Now · 27 Nov";document.getElementById("tmDate").textContent="Up next";document.getElementById("tmStage").textContent="Tiling and ceiling still to come";
+  document.getElementById("tmHint").textContent="Drag across the photo: today on the left, the AI concept of the finished room on the right.";stg.style.setProperty("--x","50%");return;}
+ document.getElementById("tmHint").textContent=m==="comp"?"Drag across the photo to wipe between then and now. The slider picks which old photo to compare.":"Drag the slider to scrub through time, or press play. The arrow keys step one frame.";
+ if(m==="lapse"){imA.src=src(fi);imA.style.opacity=1;imB.style.opacity=0;front=imA;}
+ if(m==="comp"){imA.src=src(NOW);imA.style.opacity=1;imB.style.opacity=0;front=imA;if(fi===NOW)fi=0;stg.style.setProperty("--x","50%");}
+ setFrame(fi);};
+
+let wiping=false;const wipe=e=>{const r=stg.getBoundingClientRect();const x=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));stg.style.setProperty("--x",x+"%");};
+stg.addEventListener("pointerdown",e=>{if(mode==="lapse")return;wiping=true;stg.setPointerCapture(e.pointerId);wipe(e);});
+stg.addEventListener("pointermove",e=>{if(wiping)wipe(e)});stg.addEventListener("pointerup",()=>wiping=false);stg.addEventListener("pointercancel",()=>wiping=false);
+stg.addEventListener("click",()=>{if(mode==="lapse")openLB(TL.map(photoItem),fi);});
+document.addEventListener("keydown",e=>{if(lb.classList.contains("open")){if(e.key==="Escape")closeLB();if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1);return;}
+ const t=document.activeElement;if(t&&(t.id==="tmR"||t.closest?.(".tm"))&&(e.key==="ArrowLeft"||e.key==="ArrowRight")&&t.id!=="tmR"){e.preventDefault();stop();setFrame(fi+(e.key==="ArrowRight"?1:-1));}});
+{const first=PD[TL[0]],lastd=PD[TL[N-1]];const jan=TL.findIndex(t=>PD[t]>="2026-01-01");document.getElementById("tmTicks").innerHTML=`<span style="left:0;transform:none">${fmt(first)}</span><span style="left:${jan/(N-1)*100}%">Jan 2026</span><span style="right:0;left:auto;transform:none">${fmt(lastd)}</span>`;}
+setFrame(0);
+
+
+
+/* ---------- stage sections: one photo for every work day ---------- */
+const img=i=>`img/p${String(i).padStart(2,"0")}.jpg`;
+const DAYIMG=new Set(["2025-03-06", "2025-03-08", "2025-03-09", "2025-03-10", "2025-05-25", "2025-06-07", "2025-06-08", "2025-06-24", "2025-06-27", "2025-06-30", "2025-09-29", "2025-10-02", "2025-10-03", "2025-10-04", "2025-10-05", "2025-10-08", "2025-10-10", "2025-10-12", "2025-10-13", "2025-12-27", "2025-12-28", "2025-12-30", "2026-01-04", "2026-01-07", "2026-01-11", "2026-01-13", "2026-01-16", "2026-01-19", "2026-01-21", "2026-01-22", "2026-01-28", "2026-01-29", "2026-01-30", "2026-01-31", "2026-02-01", "2026-02-02", "2026-02-07", "2026-02-13", "2026-02-14", "2026-02-15", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-22", "2026-02-26", "2026-02-28", "2026-03-01", "2026-03-07", "2026-03-09", "2026-03-11", "2026-03-12", "2026-03-14", "2026-03-16", "2026-03-21", "2026-03-28", "2026-03-31", "2026-04-04", "2026-04-05", "2026-04-06", "2026-04-09", "2026-04-11", "2026-04-12", "2026-04-14", "2026-04-19", "2026-04-20", "2026-04-22", "2026-04-23", "2026-04-25", "2026-04-27", "2026-04-28", "2026-05-04", "2026-05-05", "2026-05-09", "2026-05-10", "2026-05-11", "2026-05-14", "2026-05-15", "2026-05-16", "2026-05-18", "2026-05-20", "2026-05-23", "2026-05-25", "2026-05-29", "2026-05-30", "2026-05-31", "2026-06-05", "2026-06-06", "2026-06-07", "2026-06-13", "2026-06-14", "2026-06-15", "2026-06-20", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-27", "2026-06-28", "2026-06-29", "2026-07-01", "2026-07-03", "2026-07-04", "2026-07-05", "2026-07-07", "2026-07-08", "2026-07-10", "2026-07-11", "2026-07-12", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-19", "2026-07-23", "2026-07-24", "2026-07-26", "2026-10-17", "2026-10-19", "2026-10-24", "2026-10-31", "2026-11-01", "2026-11-04", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-22", "2026-11-23", "2026-11-25"]);
+const KEYS=Object.keys(C).map(Number);
+const PICK={"2025-03-04": [10, "Ceiling opened above the window"], "2025-03-06": [24, "Bare brick appearing under the plaster"], "2025-03-08": [38, "Thumbs up halfway through the demo"], "2025-03-09": [50, "Plaster and wallpaper coming off"], "2025-03-10": [64, "A lame old attempt at insulating above the window"], "2025-05-25": [104, "Resin gun and anchor cartridges"], "2025-06-07": [120, "Slots ready for the steel bars"], "2025-06-08": [125, "Old pipework in the corner"], "2025-06-24": [152, "The anchors and bolts that held the Billy bookcases from the before photo to the wall"], "2025-06-27": [170, "Dusty work around the window"], "2025-06-28": [177, "Window surround cleared"], "2025-06-30": [193, "Window surround back to brick"], "2025-07-03": [219, "Bare brick around the window"], "2025-07-04": [230, "Window wall cleaned up"], "2025-09-29": [231, "Render guides on the wall"], "2025-10-02": [241, "Knauf render bags in the car"], "2025-10-03": [247, "First wall rendered"], "2025-10-04": [249, "Rendering under the open ceiling"], "2025-10-05": [253, "Render going on over the brick"], "2025-10-08": [264, "Fresh render, close up"], "2025-10-10": [275, "Checking the render with a level"], "2025-10-12": [292, "The rescued power switch, hanging loose for now until it moves outside the room"], "2025-10-13": [300, "Render finished into the corner"], "2026-01-18": [432, "Qboard going up around the window"], "2026-01-19": [436, "Tile adhesive to glue the boards"], "2026-01-20": [446, "Front wall boarded"], "2025-12-27": [311, "Hallway floor opened for the sewer line"], "2025-12-28": [319, "Joists open in the hallway"], "2025-12-30": [349, "New sewer pipe between the joists"], "2026-01-07": [382, "3D model of the layout"], "2026-01-31": [496, "Sink options"], "2026-01-04": [378, "Floor opened up where the bath will go"], "2026-01-11": [386, "Old floorboards lifted"], "2026-02-07": [512, "Waste pipe bend"], "2026-02-13": [540, "Waste pipes between the joists"], "2026-02-14": [544, "Drain branches joined up"], "2026-02-15": [548, "Insulation back around the pipes"], "2026-02-17": [559, "First steel sheets over the drains"], "2026-01-13": [411, "Coils of supply pipe"], "2026-01-16": [422, "Supply pipes coming in through the ceiling"], "2026-01-17": [425, "Hot and cold lines reach the bathroom"], "2026-01-21": [451, "Insulated lines through the joists"], "2026-01-22": [456, "Running the lines from the back of the attic"], "2026-01-24": [462, "Lines along the attic floor"], "2026-01-26": [474, "Supply pipes fixed to the wall"], "2026-01-27": [475, "Supply runs to the shower wall"], "2026-01-28": [477, "Shut-off valves for the new lines"], "2026-05-04": [511, "Tied into the existing circuit"], "2026-01-29": [478, "Box set into the wall"], "2026-01-30": [483, "Junction boxes for the bathroom"], "2026-02-01": [501, "Junction boxes wired"], "2026-02-02": [506, "Chasing cable runs, mask on"], "2026-05-18": [995, "Cable runs at the bath corner"], "2026-02-18": [562, "Zwaluwstaartplaten delivered"], "2026-02-19": [568, "Sheets laid over the joists"], "2026-02-22": [581, "Sheets screwed down"], "2026-02-24": [591, "Rails and pipe coil ready"], "2026-02-26": [608, "Heating loops laid"], "2026-02-28": [613, "Drain and pipes under the rail"], "2026-03-01": [621, "Floor drain between the loops"], "2026-03-07": [629, "Levelling the drain"], "2026-03-09": [637, "Floor drain body in place"], "2026-03-11": [641, "Drain grate on top"], "2026-03-12": [645, "Thermostatic valve on the old radiator pipes"], "2026-03-14": [650, "Connecting the loops"], "2026-03-16": [673, "Screed starts going in"], "2026-03-21": [684, "Laser lines for the screed height"], "2026-03-28": [693, "Screed levelled"], "2026-03-31": [727, "Screed set"], "2026-04-04": [739, "Concealed mixer boxes delivered"], "2026-04-05": [744, "Mixer box set in the wall"], "2026-04-06": [749, "Pipe routes on the board: warm in, mixed out, cold in"], "2026-04-09": [757, "Shower mixer chased in"], "2026-04-11": [761, "Supply lines to the mixer"], "2026-04-12": [772, "Pipes clipped to the wall"], "2026-04-14": [805, "Tap connections at the wall"], "2026-04-19": [815, "Brass wall connection"], "2026-04-20": [822, "Pipe chases in the wall"], "2026-04-22": [842, "Levels to set the mixer"], "2026-04-23": [848, "Mixer box levelled"], "2026-04-25": [866, "Press fittings around the mixer"], "2026-04-27": [877, "Pipe route up to the ceiling"], "2026-04-28": [884, "Second mixer box in place"], "2026-05-05": [912, "Old copper pipe cut out"], "2026-05-10": [929, "Mixer valve body exposed"], "2026-05-11": [937, "Measuring the mixer depth"], "2026-05-14": [943, "Chasing out around the mixer, mask on"], "2026-05-15": [963, "Tap connection set in the wall"], "2026-05-16": [968, "Floor drain line marked out"], "2026-05-23": [1009, "Cutting discs for the chases"], "2026-05-25": [1011, "Chase marked for the breather loops"], "2026-05-29": [1015, "Flexible hose for the bath filler"], "2026-05-30": [1018, "Overflow breather loops chased in, required for the German whirlpool"], "2026-05-31": [1019, "Chases filled"], "2026-06-05": [1041, "Valve block where the water comes in, reachable through the bath's access hatches"], "2026-06-06": [1047, "Valve block plumbed in, flow arrows on the lines"], "2026-06-15": [1118, "Batten for the sill support"], "2026-06-20": [1127, "Connections under the window"], "2026-06-23": [[1187, "Geberit frame in place"], [1190, "Toilet drain bend"]], "2026-06-24": [1210, "Toilet frame in place"], "2026-06-25": [[1224, "Toilet hung"], [1222, "Nearly took out the Achilles tendon with the hole saw"]], "2026-06-26": [1239, "Framing the niche"], "2026-06-27": [1255, "Niche opening"], "2026-06-28": [1266, "Niche framed"], "2026-04-30": [890, "The whirlpool bath arrives"], "2026-05-17": [982, "Adjustable legs under the bath"], "2026-05-20": [1006, "Waste and overflow under the bath"], "2026-06-07": [1055, "Bath waste connected to the drain"], "2026-06-13": [1092, "Hoses connected under the bath"], "2026-06-14": [1101, "Inside the whirlpool controller"], "2026-06-08": [[1075, "Sanne gives it a dry run"], [1082, "First fill: the duck approves"]], "2026-06-29": [1270, "Oak prototype shelves going up"], "2026-07-01": [1290, "The oak prototype in place"], "2026-07-03": [1294, "The suar table top"], "2026-07-04": [1299, "Suar boards"], "2026-07-05": [1304, "Sanding the suar planks"], "2026-07-07": [1336, "Suar sill dry-fitted"], "2026-07-08": [1341, "Sill against the window"], "2026-07-10": [1343, "Planks and offcuts"], "2026-07-11": [1345, "Working on the planks outside"], "2026-07-12": [1347, "Routing a plank on the jig"], "2026-07-13": [1359, "Clamps ready for the glue-up"], "2026-07-14": [1366, "Glue-up in the garden"], "2026-07-15": [1371, "First floating shelf, laser-levelled"], "2026-07-16": [1383, "Shelves around the window"], "2026-07-18": [1421, "LED drivers mounted"], "2026-07-19": [1425, "Labelling the new groups"], "2026-07-23": [1441, "Stedin meter seal"], "2026-07-24": [1442, "Waterproofing around the mixer"], "2026-07-26": [1462, "Waterproofing around the drain"], "2026-10-17": [1527, "Hole cut for a fitting"], "2026-10-18": [1536, "Window wall waterproofed"], "2026-10-19": [1557, "Laser on a tripod for the layout"], "2026-10-24": [1563, "First wall tiles set out"], "2026-10-31": [1597, "First row of wall tiles"], "2026-11-01": [1608, "Vent grilles cut into the bath panel"], "2026-11-04": [1624, "Tiles around the shower mixer"], "2026-11-06": [1631, "Bath front tiled: two access hatches with the mandatory vents"], "2026-11-07": [1639, "Fitting a tile"], "2026-11-08": [1647, "Edge profile at the window"], "2026-11-14": [1668, "Laser setup at night"], "2026-11-15": [1675, "Laser on the window wall"], "2026-11-16": [1687, "Cooling fin from an old AGP graphics card, reused on the LED driver"], "2026-11-22": [1712, "Tiles around the toilet"], "2026-11-23": [1718, "Holes drilled for the taps"], "2026-11-25": [1727, "Tap holes lined up"]},EXTRA={"2025-05-25": [[102, "Cracks running through the mortar"], [108, "IMEASY anchor resin"]], "2025-06-07": [[117, "Slots cut along the crack"], [123, "Bars set in the slots"]], "2026-01-18": [[429, "Boards cut around the window"]], "2026-01-19": [[442, "Boards glued and screwed"]], "2026-01-20": [[448, "Window wall boarded"]], "2025-12-30": [[344, "Pipe run toward the old drain"]], "2026-01-07": [[381, "Inspiration: a two-tone bathroom"]], "2026-06-15": [[1116, "Sill board around the bath"]], "2026-06-20": [[1124, "Fixing holes in the board under the window"]], "2026-06-23": [[1195, "Supply pipes lined up with the laser"]], "2026-06-24": [[1205, "Pipes up through the ceiling"]], "2026-06-25": [[1230, "Seat on"]], "2026-06-26": [[1235, "Pipework behind the niche"]], "2026-06-27": [[1250, "Niche boards and edges"]], "2026-06-28": [[1267, "Niche ready for the shelves"]], "2026-07-16": [[1390, "LED strip test"]], "2026-07-18": [[1422, "COB strips temporarily above the ceiling, next to the old lamp"]], "2026-08-01": [[1507, "Glowstone Carbon floor tiles"], [1515, "Corner shelf idea"]]};
+const psrc=i=>TLSET.has(i)?`tl/f${String(i).padStart(4,"0")}.jpg`:`pk/p${i}.jpg`;
+const dayItems=s=>{const out=[];const set=new Set(s.ds);DL.forEach((d,j)=>{if(!set.has(d.d))return;
+ const pk=PICK[d.d];
+ if(pk){(Array.isArray(pk[0])?pk:[pk]).forEach(([i,c])=>out.push({src:psrc(i),date:d.d,cap:c,j}));}
+ else KEYS.filter(k=>D[k]===d.d).forEach(k=>out.push({src:img(k),date:d.d,cap:C[k],j}));
+ (EXTRA[d.d]||[]).forEach(([i,c])=>out.push({src:psrc(i),date:d.d,cap:c,j}));});return out;};
+const BEFORE=[{src:"img/before.jpg",date:"2023-01-27",cap:"Before: the crafting and hobby room",j:-1}];
+const SI=S.map(dayItems);SI[0].unshift(...BEFORE);
+const SEC2STEP={1:0,8:1,12:2,13:3,14:4,17:5,18:6,19:7,21:8,23:9};
+window.__BK={S,SI,openLB,fmt};
+const wdS=d=>new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short"});
+document.getElementById("nav").innerHTML=S.map((s,k)=>`<a href="#s${k+1}">${k+1} · ${esc(s.n)}</a>`).join("");
+document.getElementById("stages").innerHTML=S.map((s,k)=>`
+<section class="stage-s band" id="s${k+1}"><div class="wrap">
+ <div class="shead"><div class="num">${String(k+1).padStart(2,"0")}</div>
+  <h2>${esc(s.n)}${s.now?'<span class="now-tag">in progress</span>':""}</h2>
+  <p class="meta">${s.days>1?`${fmt(s.from,s.from.slice(0,4)!==s.to.slice(0,4))} – ${fmt(s.to)}`:fmt(s.from)} · <b>${s.days}</b> work day${s.days>1?"s":""} · <b>${s.ph}</b> photos${SEC2STEP[k+1]!==undefined?` · <button class="go3d" data-step="${SEC2STEP[k+1]}">Show in 3D</button>`:""}</p>
+  <p class="desc">${esc(s.d)}</p></div>
+ <div class="strip" id="strip${k}">${SI[k].map((it,q)=>`<figure><button data-k="${k}" data-q="${q}" data-day="${it.j}" aria-label="${fmt(it.date)}: show all photos of this day" aria-expanded="false">${it.j>=0&&DL[it.j].n>1?`<span class="more">+${DL[it.j].n-1}</span>`:""}${it.src?`<img src="${it.src}" alt="${esc(it.cap||"Photo from "+fmt(it.date))}" loading="lazy">`:th(it.idx,250)}</button><figcaption><b>${wdS(it.date)} ${fmt(it.date,it.j<0||it.date==="2025-03-03")}</b>${it.cap?"<br>"+esc(it.cap):""}</figcaption></figure>`).join("")}</div>
+ <div class="sbtns"><button class="btn" data-s="${k}" data-dir="-1" aria-label="Scroll photos left">←</button><button class="btn" data-s="${k}" data-dir="1" aria-label="Scroll photos right">→</button></div>
+</div></section>`).join("");
+const PKSET=new Set();[PICK,EXTRA].forEach(o=>Object.values(o).forEach(v=>(Array.isArray(v[0])?v:[v]).forEach(([i])=>PKSET.add(i))));
+const fullSrc=i=>TLSET.has(i)?`tl/f${String(i).padStart(4,"0")}.jpg`:PKSET.has(i)?`pk/p${i}.jpg`:null;
+const dayPhotos=j=>{const d=DL[j],a=[];for(let q=0;q<d.n;q++){const i=d.i+q;a.push({idx:i,date:d.d,src:fullSrc(i),cap:null});}return a;};
+let openFig=null,openPan=null;
+const closePanel=(animate)=>{const p=openPan,f=openFig;openPan=openFig=null;if(f)f.classList.remove("sel");if(!p)return;
+ if(!animate){const r=p.getBoundingClientRect(),hgt=p.offsetHeight;const above=r.bottom<=0||(r.top<0);p.remove();if(above)scrollBy(0,-hgt);return;}
+ p.style.height=p.offsetHeight+"px";p.offsetHeight;p.classList.remove("in");p.style.height="0px";p.addEventListener("transitionend",()=>p.remove(),{once:true});setTimeout(()=>p.remove(),500);};
+const rowEnd=fig=>{let last=fig,n=fig.nextElementSibling;while(n&&n.tagName==="FIGURE"&&n.offsetTop===fig.offsetTop){last=n;n=n.nextElementSibling;}return last;};
+const openPanel=fig=>{const j=+fig.querySelector("[data-day]").dataset.day;if(j<0){const q=-j-1;openLB(BEFORE.map(b=>({src:b.src,date:b.date,cap:b.cap})),q);return;}const d=DL[j];
+ if(openFig===fig){closePanel(true);return;}
+ // remove an existing panel without moving the clicked photo on screen
+ const y0=fig.getBoundingClientRect().top;
+ if(openPan){const p=openPan;openFig.classList.remove("sel");openPan=openFig=null;p.remove();}
+ const dy=fig.getBoundingClientRect().top-y0;if(dy)scrollBy(0,dy);
+ const wd=new Date(d.d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long"});
+ const ph=dayPhotos(j);
+ const p=document.createElement("div");p.className="dpan";
+ p.innerHTML=`<div class="din"><div class="dh"><div><h3>${wd} ${fmt(d.d)}</h3><span class="dm">${d.n} photo${d.n>1?"s":""} this day</span></div><button class="x">Close ✕</button></div><div class="dg">${ph.map((it,q)=>`<button data-p="${q}" aria-label="Photo ${q+1} of ${d.n}" style="transition-delay:${Math.min(q*18,360)}ms">${it.src?`<img src="${it.src}" alt="" loading="lazy">`:th(it.idx,128)}</button>`).join("")}</div></div>`;
+ rowEnd(fig).after(p);fig.classList.add("sel");openFig=fig;openPan=p;
+ p.addEventListener("click",e=>{if(e.target.closest(".x")){closePanel(true);return;}const b=e.target.closest("[data-p]");if(b)openLB(ph,+b.dataset.p);});
+ requestAnimationFrame(()=>{p.style.height=p.firstElementChild.offsetHeight+6+"px";p.classList.add("in");
+  p.addEventListener("transitionend",ev=>{if(ev.target===p&&openPan===p)p.style.height="auto";},{once:true});
+  // only scroll if the panel would end up below the screen, and then just enough
+  setTimeout(()=>{if(openPan!==p)return;const r=p.getBoundingClientRect();const over=r.bottom-innerHeight+16;if(over>0){const room=fig.getBoundingClientRect().top-70;window.scrollBy({top:Math.min(over,Math.max(room,0)),behavior:"smooth"});}},380);});};
+document.getElementById("stages").addEventListener("click",e=>{const g3=e.target.closest(".go3d");if(g3){const st=+g3.dataset.step;document.getElementById("m3d").scrollIntoView({block:"center"});if(window.__m3dGo)window.__m3dGo(st);else window.__m3dPending=st;return;}const b=e.target.closest(".strip figure > button");if(b)openPanel(b.parentElement);});
+let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth===rw||!openFig)return;rw=innerWidth;openPan.remove();rowEnd(openFig).after(openPan);});
+document.getElementById("nav").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();document.getElementById(a.getAttribute("href").slice(1))?.scrollIntoView();});
+const links=[...document.querySelectorAll("#nav a")],nv=document.querySelector("nav .scroll");
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const k=+en.target.id.slice(1)-1;links.forEach((a,j)=>a.classList.toggle("on",j===k));const a=links[k];nv.scrollTo({left:a.offsetLeft-nv.clientWidth/2+a.offsetWidth/2});}});},{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.stage-s[id^=s]").forEach(s=>io.observe(s));
+
+/* ---------- slim scrubber, Google Photos style ---------- */
+{const rail=document.getElementById("rail");const secs=[...document.querySelectorAll("section.stage-s[id^=s]")];
+ const DOC=()=>document.documentElement.scrollHeight-innerHeight;
+ const layout=()=>{const H=rail.clientHeight,D=document.documentElement.scrollHeight;let html="",yr="";
+  secs.forEach((s,k)=>{const t=s.offsetTop/D*H,hh=Math.max(3,s.offsetHeight/D*H-2);html+=`<span class="seg" data-k="${k}" style="top:${t}px;height:${hh}px"></span>`;
+   const y=S[k].from.slice(0,4);if(y!==yr){yr=y;html+=`<span class="yr" style="top:${t+2}px">${y}</span>`;}});
+  rail.innerHTML=html+`<span class="knob"></span><span class="bub"></span>`;upd();};
+ const at=y=>{let best=null;for(const f of document.querySelectorAll(".strip figure")){const r=f.getBoundingClientRect();if(r.top>y){break;}best=f;}return best;};
+ const upd=()=>{const H=rail.clientHeight,D=document.documentElement.scrollHeight;const mid=scrollY+innerHeight*.4;
+  rail.querySelector(".knob").style.top=(mid/D*H)+"px";
+  let k=-1;secs.forEach((s,i)=>{if(s.offsetTop<=mid)k=i;});rail.querySelectorAll(".seg").forEach(e=>e.classList.toggle("on",+e.dataset.k===k));
+  const b=rail.querySelector(".bub");const f=at(innerHeight*.4);const sec=f?f.closest("section"):null;const kk=sec?+sec.id.slice(1)-1:k;
+  const d=f?DL[+f.querySelector("[data-day]").dataset.day].d:null;
+  b.innerHTML=kk>=0?`${kk+1} · ${esc(S[kk].n)}<small>${d?fmt(d):fmt(S[kk].from)}</small>`:"Start";b.style.top=(mid/D*H)+"px";};
+ const go=e=>{const r=rail.getBoundingClientRect();const p=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));scrollTo(0,p*document.documentElement.scrollHeight-innerHeight*.4);};
+ let drag=false;rail.addEventListener("pointerdown",e=>{drag=true;rail.classList.add("act");rail.setPointerCapture(e.pointerId);go(e);});
+ rail.addEventListener("pointermove",e=>{if(drag)go(e);});
+ const end=()=>{drag=false;rail.classList.remove("act");};rail.addEventListener("pointerup",end);rail.addEventListener("pointercancel",end);
+ addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});
+ new ResizeObserver(()=>layout()).observe(document.getElementById("stages"));addEventListener("resize",layout);addEventListener("load",layout);layout();}
+}
+</script>
+<script>{const el=document.getElementById("m3d");let done=false;const go=()=>{if(done)return;done=true;const s=document.createElement("script");s.type="module";s.src="m3d.js";document.body.append(s);};
+const io3=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){go();io3.disconnect();}},{rootMargin:"600px 0px"});io3.observe(el);}</script>
+</body>
+</html>
